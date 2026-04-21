@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Auth</title>
+</head>
+<body>
+
+<h2>Регистрация</h2>
+<input id="email" placeholder="email">
+<input id="password" type="password" placeholder="password">
+<button onclick="register()">Register</button>
+
+<h2>Логин</h2>
+<button onclick="login()">Login</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBJwCrQHDJOfTohdw32Lq11kBFf8fo9Yrk",
+    authDomain: "project11-83329.firebaseapp.com",
+    projectId: "project11-83329",
+    storageBucket: "project11-83329.firebasestorage.app",
+    messagingSenderId: "1049683956755",
+    appId: "1:1049683956755:web:61ae09cd8fbd53db9fdbe6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  window.register = async () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    await createUserWithEmailAndPassword(auth, email, password);
+    alert("Registered");
+  }
+
+  window.login = async () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+    const role = getRole(email);
+
+    alert("Logged in as: " + role);
+
+    if (canDelete(role)) {
+      console.log("Можно удалять данные (admin)");
+    } else {
+      console.log("Только чтение (user)");
+    }
+  }
+  // ===== IAM РОЛИ (авторизация) =====
+  const roles = {
+    "admin@gmail.com": "admin",
+    "user@gmail.com": "user"
+  };
+
+  function getRole(email) {
+    return roles[email] || "user";
+  }
+
+  function canDelete(role) {
+    return role === "admin";
+  }
+</script>
+
+</body>
+</html>
